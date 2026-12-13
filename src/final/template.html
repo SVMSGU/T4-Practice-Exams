@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Systems 4 Final Mock Exam</title>
+<style>
+:root { --navy:#1F3A5F; --teal:#3C7A89; --tint:#EAF2F5; --ink:#2B2B2B; --muted:#5B6770; --line:#C9D6DE; --ok:#2E7D5B; --okbg:#E3F3EB; --bad:#A63D40; --badbg:#F8E6E6; --flag:#B7791F; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:Cambria, Georgia, serif; color:var(--ink); background:#F4F7F9; font-size:17px; line-height:1.5; }
+header { background:var(--navy); color:#fff; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; position:sticky; top:0; z-index:5; }
+header h1 { font-size:20px; margin:0; font-weight:bold; }
+.timer { font-size:20px; font-weight:bold; letter-spacing:1px; display:flex; align-items:center; gap:10px; }
+.timer.low { color:#FFD7A8; }
+main { max-width:960px; margin:0 auto; padding:20px 16px 40px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px; margin-bottom:18px; }
+h2 { color:var(--navy); margin:0 0 12px; font-size:26px; }
+h3 { color:var(--navy); margin:18px 0 8px; font-size:20px; }
+button { font-family:inherit; font-size:16px; border-radius:8px; border:1px solid var(--navy); background:#fff; color:var(--navy); padding:9px 16px; cursor:pointer; }
+button.primary { background:var(--navy); color:#fff; }
+button.teal { background:var(--teal); border-color:var(--teal); color:#fff; }
+button:disabled { opacity:.45; cursor:default; }
+header button { border-color:#fff; background:transparent; color:#fff; padding:6px 12px; font-size:15px; }
+ol.steps li { margin-bottom:8px; }
+.qhead { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+.qnum { color:var(--navy); font-weight:bold; font-size:22px; }
+.block { color:var(--muted); font-size:15px; }
+.stem { margin:0 0 16px; white-space:pre-wrap; }
+.opt { display:flex; align-items:flex-start; gap:12px; width:100%; text-align:left; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:10px; padding:11px 14px; margin-bottom:9px; }
+.opt .let { flex:0 0 32px; height:32px; border-radius:50%; background:var(--tint); color:var(--navy); font-weight:bold; display:flex; align-items:center; justify-content:center; }
+.opt.sel { border-color:var(--navy); background:var(--tint); }
+.opt.sel .let { background:var(--navy); color:#fff; }
+.opt.correct { border-color:var(--ok); background:var(--okbg); }
+.opt.correct .let { background:var(--ok); color:#fff; }
+.opt.wrongpick { border-color:var(--bad); background:var(--badbg); }
+.opt.wrongpick .let { background:var(--bad); color:#fff; }
+.opt .txt { padding-top:3px; }
+.navrow { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:14px; }
+.flagbtn.on { background:var(--flag); border-color:var(--flag); color:#fff; }
+.grid { display:grid; grid-template-columns:repeat(10, 1fr); gap:6px; }
+.grid button { padding:6px 0; font-size:14px; position:relative; }
+.grid button.ans { background:var(--tint); }
+.grid button.cur { outline:3px solid var(--teal); }
+.grid button.flg::after { content:""; position:absolute; top:3px; right:3px; width:8px; height:8px; border-radius:50%; background:var(--flag); }
+.grid button.r-ok { background:var(--okbg); border-color:var(--ok); color:var(--ok); }
+.grid button.r-bad { background:var(--badbg); border-color:var(--bad); color:var(--bad); }
+.legend { font-size:14px; color:var(--muted); margin-top:8px; }
+.legend span { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--flag); margin:0 4px 0 10px; }
+.big { font-size:44px; font-weight:bold; color:var(--navy); }
+table { table-layout:fixed; border-collapse:collapse; width:100%; font-size:16px; margin-bottom:8px; }
+th { background:var(--navy); color:#fff; text-align:left; padding:7px 10px; }
+td { border-bottom:1px solid var(--line); padding:7px 10px; }
+td.num, th.num { text-align:right; white-space:nowrap; }
+.bar { height:8px; background:var(--tint); border-radius:4px; overflow:hidden; min-width:60px; }
+.bar i { display:block; height:100%; background:var(--teal); }
+.why { background:var(--tint); border:2px solid var(--navy); border-radius:10px; padding:14px; margin-top:12px; }
+.why b { color:var(--navy); }
+.pick { border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-top:10px; }
+.pill { display:inline-block; background:var(--tint); color:var(--navy); border-radius:20px; padding:3px 12px; font-size:14px; }
+.modal { position:fixed; inset:0; background:rgba(20,30,45,.55); display:flex; align-items:center; justify-content:center; padding:16px; z-index:10; }
+.modal .card { max-width:480px; width:100%; }
+.hidden { display:none !important; }
+footer { text-align:center; color:var(--muted); font-size:14px; padding:18px 12px 28px; }
+.paused { text-align:center; padding:50px 20px; }
+@media (max-width:600px) {
+  body { font-size:16px; }
+  .grid { grid-template-columns:repeat(5, 1fr); }
+  h2 { font-size:22px; }
+  .card { padding:16px; }
+  .navrow button { flex:1 1 40%; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Systems 4 Final Mock Exam</h1>
+  <div class="timer hidden" id="timerBox"><span id="timer">120:00</span><button id="pauseBtn" type="button">Pause</button></div>
+</header>
+<main id="app"></main>
+<div class="modal hidden" id="modal"><div class="card"><h2>Submit the exam?</h2><p id="modalText"></p><div class="navrow"><button id="cancelSubmit" type="button">Keep working</button><button class="primary" id="confirmSubmit" type="button">Submit</button></div></div></div>
+<footer>Question design framework by Dr. R. Azziz, Board Review Strategist, SGU SVM</footer>
+<script>
+var QS = __DATA__;
+var LET = ["A", "B", "C", "D", "E"];
+var MODS = { 1: "Module 1 (Weeks 1-3)", 2: "Module 2 (Weeks 4-7)", 3: "Module 3 (Weeks 8-11)", 4: "Module 4 (Weeks 12-15)" };
+var DISC = ["Anesthesia", "Surgery", "Imaging", "Clinical pathology", "Infectious disease", "Oncology", "Cardiorespiratory", "Dermatology", "Ophthalmology", "Public health and pharmacology"];
+var SPEC = ["Dog", "Cat", "Horse", "Cattle", "Small ruminant", "Pig", "Camelid", "Multiple"];
+var TOTAL_SECONDS = 120 * 60;
+
+function isX(q) { return q.weeks.length > 1; }
+function score(answers) {
+  var res = { total: 0, n: QS.length, byModule: {}, byDisc: {}, bySpecies: {}, cross: { right: 0, n: 0 } };
+  function add(map, key, ok) { if (!map[key]) map[key] = { right: 0, n: 0 }; map[key].n++; if (ok) map[key].right++; }
+  QS.forEach(function (q, i) {
+    var ok = answers[i] === q.correct;
+    if (ok) res.total++;
+    q.mods.forEach(function (m) { add(res.byModule, m, ok); });
+    add(res.byDisc, q.disc, ok);
+    add(res.bySpecies, q.species, ok);
+    if (isX(q)) { res.cross.n++; if (ok) res.cross.right++; }
+  });
+  return res;
+}
+
+var S = { screen: "start", cur: 0, answers: [], flags: [], left: TOTAL_SECONDS, paused: false, timerId: null, missedOnly: false, submitted: false };
+for (var k = 0; k < QS.length; k++) { S.answers.push(null); S.flags.push(false); }
+
+function store(key, val) { try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
+function load(key) { try { var v = window.localStorage.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function save() { store("s4fcm-final-mock", { answers: S.answers, flags: S.flags, left: S.left, cur: S.cur, submitted: S.submitted, screen: S.screen }); }
+
+function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function fmt(s) { var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r; }
+var app = document.getElementById("app");
+
+function tick() {
+  if (S.paused || S.screen !== "exam") return;
+  S.left = Math.max(0, S.left - 1);
+  showTimer();
+  if (S.left % 15 === 0) save();
+  if (S.left === 0) { stopTimer(); finish(); alert("Time is up. Your exam has been submitted."); }
+}
+function startTimer() { stopTimer(); S.timerId = setInterval(tick, 1000); }
+function stopTimer() { if (S.timerId) clearInterval(S.timerId); S.timerId = null; }
+function showTimer() {
+  var box = document.getElementById("timerBox");
+  box.classList.toggle("hidden", S.screen !== "exam");
+  document.getElementById("timer").textContent = fmt(S.left);
+  box.classList.toggle("low", S.left <= 600);
+  document.getElementById("pauseBtn").textContent = S.paused ? "Resume" : "Pause";
+}
+document.getElementById("pauseBtn").onclick = function () { S.paused = !S.paused; render(); };
+
+function startScreen() {
+  var saved = load("s4fcm-final-mock");
+  var h = '<div class="card"><h2>Systems 4 Final Mock Exam</h2>' +
+    '<p>100 questions across Modules 1-4 (Weeks 1-15), built from the Systems 4 FCM, IIO, CVR, and SSI lecture slides. About 2 hours: 4 blocks of 25, about 30 minutes each.</p>' +
+    '<h3>Before you start</h3><ol class="steps">' +
+    '<li><b>Close your notes.</b> Every question is new. The point is to find out what you know right now.</li>' +
+    '<li><b>Watch the clock.</b> The timer runs for 120 minutes (about 30 minutes per block of 25). You can pause it if you are interrupted.</li>' +
+    '<li><b>Answer every question.</b> Choose one letter. Use Previous, Next, or the question grid to move around.</li>' +
+    '<li><b>Flag questions to revisit.</b> Flagged questions show a dot in the grid.</li>' +
+    '<li><b>Expect cross-module questions.</b> Some questions combine material from two modules.</li>' +
+    '<li><b>Submit when done.</b> You will see your score by module, discipline, and species, then review every question with explanations.</li></ol>' +
+    '<div class="navrow"><span></span><span>';
+  if (saved && saved.answers && saved.answers.length === QS.length) h += '<button type="button" id="resume">Resume saved attempt</button> ';
+  h += '<button class="primary" type="button" id="begin">Start the exam</button></span></div></div>';
+  app.innerHTML = h;
+  document.getElementById("begin").onclick = function () {
+    for (var i = 0; i < QS.length; i++) { S.answers[i] = null; S.flags[i] = false; }
+    S.left = TOTAL_SECONDS; S.cur = 0; S.submitted = false; S.screen = "exam"; S.paused = false; save(); startTimer(); render();
+  };
+  var r = document.getElementById("resume");
+  if (r) r.onclick = function () {
+    S.answers = saved.answers; S.flags = saved.flags || S.flags; S.left = saved.left || TOTAL_SECONDS; S.cur = saved.cur || 0; S.submitted = !!saved.submitted;
+    if (S.submitted) { S.screen = "results"; } else { S.screen = "exam"; S.paused = false; startTimer(); }
+    render();
+  };
+}
+
+function gridHtml(review) {
+  var h = '<div class="grid">';
+  QS.forEach(function (q, i) {
+    var c = [];
+    if (review) c.push(S.answers[i] === q.correct ? "r-ok" : "r-bad");
+    else if (S.answers[i] !== null) c.push("ans");
+    if (S.flags[i]) c.push("flg");
+    if (i === S.cur) c.push("cur");
+    h += '<button type="button" class="' + c.join(" ") + '" data-go="' + i + '" aria-label="Question ' + (i + 1) + '">' + (i + 1) + '</button>';
+  });
+  return h + '</div>';
+}
+function bindGrid() { Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function (b) { b.onclick = function () { S.cur = +b.getAttribute("data-go"); render(); window.scrollTo(0, 0); }; }); }
+
+function examScreen() {
+  if (S.paused) { app.innerHTML = '<div class="card paused"><h2>Paused</h2><p>The timer is stopped and the question is hidden. Select Resume to continue.</p><button class="primary" type="button" id="res2">Resume</button></div>'; document.getElementById("res2").onclick = function () { S.paused = false; render(); }; return; }
+  var q = QS[S.cur], i = S.cur, answered = S.answers.filter(function (a) { return a !== null; }).length;
+  var h = '<div class="card"><div class="qhead"><span class="qnum">Question ' + (i + 1) + ' of ' + QS.length + '</span><span class="block">Block ' + (Math.floor(i / 25) + 1) + ' of 4 &middot; ' + answered + ' answered</span></div>' +
+    '<p class="stem">' + esc(q.stem) + '</p>';
+  q.options.forEach(function (o, j) { h += '<button type="button" class="opt' + (S.answers[i] === j ? " sel" : "") + '" data-opt="' + j + '"><span class="let">' + LET[j] + '</span><span class="txt">' + esc(o) + '</span></button>'; });
+  h += '<div class="navrow"><button type="button" id="prev"' + (i === 0 ? " disabled" : "") + '>Previous</button>' +
+    '<button type="button" class="flagbtn' + (S.flags[i] ? " on" : "") + '" id="flag">' + (S.flags[i] ? "Flagged" : "Flag for review") + '</button>' +
+    (i < QS.length - 1 ? '<button type="button" class="primary" id="next">Next</button>' : '<button type="button" class="teal" id="sub2">Submit exam</button>') + '</div></div>' +
+    '<div class="card"><h3 style="margin-top:0">Question navigator</h3>' + gridHtml(false) +
+    '<div class="legend">Shaded = answered<span></span>flagged</div><div class="navrow"><span></span><button type="button" class="teal" id="sub">Submit exam</button></div></div>';
+  app.innerHTML = h;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-opt]"), function (b) { b.onclick = function () { S.answers[i] = +b.getAttribute("data-opt"); save(); render(); }; });
+  document.getElementById("prev").onclick = function () { S.cur--; render(); window.scrollTo(0, 0); };
+  var nx = document.getElementById("next"); if (nx) nx.onclick = function () { S.cur++; render(); window.scrollTo(0, 0); };
+  document.getElementById("flag").onclick = function () { S.flags[i] = !S.flags[i]; save(); render(); };
+  document.getElementById("sub").onclick = askSubmit;
+  var s2 = document.getElementById("sub2"); if (s2) s2.onclick = askSubmit;
+  bindGrid();
+}
+function askSubmit() {
+  var un = S.answers.filter(function (a) { return a === null; }).length, fl = S.flags.filter(Boolean).length;
+  document.getElementById("modalText").textContent = (un ? un + " question" + (un === 1 ? " is" : "s are") + " unanswered and will be scored as wrong. " : "All 100 questions are answered. ") +
+    (fl ? fl + " question" + (fl === 1 ? " is" : "s are") + " still flagged. " : "") + "You cannot change answers after you submit.";
+  document.getElementById("modal").classList.remove("hidden");
+}
+document.getElementById("cancelSubmit").onclick = function () { document.getElementById("modal").classList.add("hidden"); };
+document.getElementById("confirmSubmit").onclick = function () { document.getElementById("modal").classList.add("hidden"); finish(); };
+function finish() { stopTimer(); S.submitted = true; S.screen = "results"; S.cur = 0; save(); render(); window.scrollTo(0, 0); }
+
+function pct(r) { return r.n ? Math.round(100 * r.right / r.n) : 0; }
+function tbl(title, rows) {
+  var h = '<h3>' + title + '</h3><table><tr><th style="width:46%">Area</th><th class="num" style="width:17%">Score</th><th class="num" style="width:11%">%</th><th style="width:26%"></th></tr>';
+  rows.forEach(function (r) { h += '<tr><td>' + esc(r[0]) + '</td><td class="num">' + r[1].right + ' / ' + r[1].n + '</td><td class="num">' + pct(r[1]) + '%</td><td><div class="bar"><i style="width:' + pct(r[1]) + '%"></i></div></td></tr>'; });
+  return h + '</table>';
+}
+function resultsScreen() {
+  var R = score(S.answers), used = TOTAL_SECONDS - S.left;
+  var h = '<div class="card"><h2>Your Results</h2><div class="big">' + R.total + ' / ' + R.n + ' (' + Math.round(100 * R.total / R.n) + '%)</div>' +
+    '<p>Time used: ' + fmt(used) + '. Cross-module questions count toward both modules they draw on, so module rows add up to more than 100.</p>' +
+    tbl("Score by module", [1, 2, 3, 4].map(function (m) { return [MODS[m], R.byModule[m] || { right: 0, n: 0 }]; })) +
+    tbl("Score by discipline", DISC.filter(function (d) { return R.byDisc[d]; }).map(function (d) { return [d, R.byDisc[d]]; })) +
+    tbl("Score by species", SPEC.filter(function (d) { return R.bySpecies[d]; }).map(function (d) { return [d, R.bySpecies[d]]; })) +
+    tbl("Cross-module questions", [["All cross-module questions", R.cross]]) +
+    '<h3>Group your misses, then fix them</h3><ol class="steps"><li><b>Didn\'t know it:</b> Brain Dump the lecture where these misses cluster, then retest it with Run Socratic.</li>' +
+    '<li><b>Misread it:</b> Read the last line (the lead-in) first, then read the case looking for the clues it asks about.</li>' +
+    '<li><b>Changed my answer:</b> Keep your first answer unless something in the case proves it wrong.</li></ol>' +
+    '<p><b>Start with your lowest module and lowest discipline.</b></p>' +
+    '<div class="navrow"><button type="button" id="again">Start a new attempt</button><span><button type="button" id="revMiss">Review missed only</button> <button type="button" class="primary" id="revAll">Review all questions</button></span></div></div>';
+  app.innerHTML = h;
+  document.getElementById("revAll").onclick = function () { S.missedOnly = false; S.screen = "review"; S.cur = 0; render(); window.scrollTo(0, 0); };
+  document.getElementById("revMiss").onclick = function () { S.missedOnly = true; S.screen = "review"; var m = missed(); S.cur = m.length ? m[0] : 0; render(); window.scrollTo(0, 0); };
+  document.getElementById("again").onclick = function () { if (confirm("Clear this attempt and start over?")) { S.screen = "start"; S.submitted = false; for (var i = 0; i < QS.length; i++) { S.answers[i] = null; S.flags[i] = false; } S.left = TOTAL_SECONDS; save(); render(); } };
+}
+function missed() { var m = []; QS.forEach(function (q, i) { if (S.answers[i] !== q.correct) m.push(i); }); return m; }
+function reviewScreen() {
+  var list = S.missedOnly ? missed() : QS.map(function (q, i) { return i; });
+  if (!list.length) { app.innerHTML = '<div class="card"><h2>No missed questions</h2><p>You answered every question correctly.</p><button type="button" id="back">Back to results</button></div>'; document.getElementById("back").onclick = function () { S.screen = "results"; render(); }; return; }
+  if (list.indexOf(S.cur) < 0) S.cur = list[0];
+  var pos = list.indexOf(S.cur), i = S.cur, q = QS[i], a = S.answers[i];
+  var h = '<div class="card"><div class="qhead"><span class="qnum">Question ' + (i + 1) + (a === q.correct ? ' &middot; Correct' : (a === null ? ' &middot; Not answered' : ' &middot; Missed')) + '</span><span class="pill">' + esc(q.lec) + '</span></div>' +
+    '<label style="font-size:15px"><input type="checkbox" id="mo"' + (S.missedOnly ? " checked" : "") + '> Show missed only (' + missed().length + ')</label>' +
+    '<p class="stem" style="margin-top:12px">' + esc(q.stem) + '</p>';
+  q.options.forEach(function (o, j) {
+    var c = j === q.correct ? " correct" : (j === a ? " wrongpick" : "");
+    var tag = j === q.correct ? " (correct answer)" : (j === a ? " (your answer)" : "");
+    h += '<div class="opt' + c + '"><span class="let">' + LET[j] + '</span><span class="txt">' + esc(o) + '<b>' + tag + '</b></span></div>';
+  });
+  h += '<div class="why"><b>Why ' + LET[q.correct] + '. ' + esc(q.options[q.correct]) + ' is correct:</b> ' + esc(q.why) + '</div>';
+  if (a !== null && a !== q.correct) h += '<div class="pick"><b>Why your answer, ' + LET[a] + '. ' + esc(q.options[a]) + ', misses:</b> ' + esc(q.wrong[a]) + '</div>';
+  h += '<details style="margin-top:10px"><summary>Why each other option misses</summary>';
+  q.options.forEach(function (o, j) { if (j !== q.correct) h += '<p><b>' + LET[j] + '. ' + esc(o) + ':</b> ' + esc(q.wrong[j]) + '</p>'; });
+  h += '</details><p class="block">' + esc(q.disc) + ' &middot; ' + esc(q.species) + ' &middot; ' + esc(q.type) + '</p>' +
+    '<div class="navrow"><button type="button" id="rprev"' + (pos === 0 ? " disabled" : "") + '>Previous</button><button type="button" id="back">Back to results</button>' +
+    '<button type="button" class="primary" id="rnext"' + (pos === list.length - 1 ? " disabled" : "") + '>Next</button></div></div>' +
+    '<div class="card"><h3 style="margin-top:0">All questions</h3>' + gridHtml(true) + '<div class="legend">Green = correct, red = missed<span></span>flagged during the exam</div></div>';
+  app.innerHTML = h;
+  document.getElementById("rprev").onclick = function () { S.cur = list[pos - 1]; render(); window.scrollTo(0, 0); };
+  document.getElementById("rnext").onclick = function () { S.cur = list[pos + 1]; render(); window.scrollTo(0, 0); };
+  document.getElementById("back").onclick = function () { S.screen = "results"; render(); window.scrollTo(0, 0); };
+  document.getElementById("mo").onchange = function () { S.missedOnly = this.checked; render(); };
+  Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function (b) { b.onclick = function () { var g = +b.getAttribute("data-go"); if (S.missedOnly && missed().indexOf(g) < 0) S.missedOnly = false; S.cur = g; render(); window.scrollTo(0, 0); }; });
+}
+function render() {
+  showTimer();
+  if (S.screen === "start") startScreen();
+  else if (S.screen === "exam") examScreen();
+  else if (S.screen === "results") resultsScreen();
+  else reviewScreen();
+}
+render();
+</script>
+</body>
+</html>
